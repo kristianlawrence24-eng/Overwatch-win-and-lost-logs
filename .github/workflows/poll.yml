@@ -27,17 +27,19 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Poll Overwatch profile
+      - name: Poll Overwatch public profile
+        id: poll
         env:
           OVERWATCH_BATTLETAG: "ttvleopard#2433"
         run: python poller.py
 
-      - name: Save history
+      - name: Save profile history and health status
+        if: always()
         run: |
-          if [[ -n "$(git status --porcelain history.json)" ]]; then
+          if [[ -n "$(git status --porcelain history.json health.json)" ]]; then
             git config user.name "overwatch-tracker-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add history.json
-            git commit -m "Update Overwatch history"
+            git add history.json health.json
+            git commit -m "Update Overwatch tracker status"
             git push
           fi
