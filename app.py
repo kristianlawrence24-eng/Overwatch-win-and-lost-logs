@@ -1,4 +1,4 @@
-    new_games, new_rate = get_general_stats(current.get("stats_summary") or {})
+      new_games, new_rate = get_general_stats(current.get("stats_summary") or {})
     if old_games is None or new_games is None:
         continue
     delta = round(new_games - old_games)
@@ -101,11 +101,10 @@ with st.expander("Set up permanent match storage (one-time setup)"):
     4. Add the following, replacing the token with your own secret. Never paste the token into chat or into your Python file.
 
     ```toml
-    GITHUB_TOKEN = "paste_your_token_here"
+    GITHUB_TOKEN = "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"
     GITHUB_REPO = "kristianlawrence24-eng/Overwatch-win-and-lost-logs"
     GITHUB_BRANCH = "main"
     ```
 
     5. Save the secrets and reboot the Streamlit app.
     """)
-
