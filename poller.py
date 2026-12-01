@@ -1,34 +1,3 @@
-import json
-import os
-from datetime import datetime, timezone
-from pathlib import Path
-
-import requests
-
-API = "https://overfast-api.tekrop.fr"
-# BattleTag casing matters for OverFast player IDs.
-BATTLETAG = os.getenv("OVERWATCH_BATTLETAG", "ttvleopard#2433")
-PLAYER_ID = BATTLETAG.strip().replace("#", "-")
-HISTORY_FILE = Path("history.json")
-
-
-def get_json(path, params=None):
-    response = requests.get(
-        f"{API}{path}",
-        params=params,
-        timeout=30,
-        headers={"User-Agent": "TtvleopardOverwatchTracker/1.2"},
-    )
-    if response.status_code == 404:
-        raise RuntimeError(
-            f"OverFast could not find player ID {PLAYER_ID!r}. "
-            "Player IDs are case-sensitive. Confirm this exact BattleTag "
-            "and that Overwatch Career Profile Visibility is Public."
-        )
-    response.raise_for_status()
-    return response.json()
-
-
 def find_number(obj, names):
     wanted = {x.lower().replace("_", "").replace(" ", "") for x in names}
     if isinstance(obj, dict):
@@ -70,6 +39,16 @@ def extract_ranks(summary):
     return ranks
 
 
+def write_health(status, message, checked_at=None):
+    payload = {
+        "status": status,
+        "checked_at": checked_at or datetime.now(timezone.utc).isoformat(),
+        "message": message,
+        "battletag": BATTLETAG,
+    }
+    HEALTH_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
 def main():
     quoted = requests.utils.quote(PLAYER_ID, safe="-")
     summary = get_json(f"/players/{quoted}/summary")
@@ -88,8 +67,9 @@ def main():
     if win_rate is None and wins is not None and losses is not None and wins + losses:
         win_rate = round(100 * wins / (wins + losses), 2)
 
+    checked_at = datetime.now(timezone.utc).isoformat()
     snapshot = {
-        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "checked_at": checked_at,
         "battletag": BATTLETAG,
         "player_id": PLAYER_ID,
         "platform": "console",
@@ -118,6 +98,18 @@ def main():
     else:
         print(f"Profile found for {PLAYER_ID}; no tracked values changed.")
 
+    # This timestamp advances on every successful poll, even when stats are unchanged.
+    write_health("success", "Profile check completed successfully.", checked_at)
+    print(f"Health status updated at {checked_at}.")
+
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        # Preserve the failure signal for the dashboard and overlay, then fail the job.
+        try:
+            write_health("error", f"{type(exc).__name__}: {exc}")
+        except Exception as health_exc:
+            print(f"Could not write health status: {health_exc}")
+        raise
