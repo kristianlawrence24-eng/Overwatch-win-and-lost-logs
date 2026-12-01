@@ -148,6 +148,84 @@ async function refreshOverlay() {
 }
 refreshOverlay();
 setInterval(refreshOverlay, 60000);
+
+<script>
+const OWNER = "kristianlawrence24-eng";
+const REPO = "Overwatch-win-and-lost-logs";
+const BRANCH = "main";
+const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
+const $ = id => document.getElementById(id);
+
+function rankLabel(roleData) {
+  if (!roleData || typeof roleData !== "object") return "—";
+  if (!roleData.division) return "Unranked";
+  const division = String(roleData.division).replaceAll("_", " ");
+  const title = division.charAt(0).toUpperCase() + division.slice(1);
+  return `${title}${roleData.tier !== undefined && roleData.tier !== null ? " " + roleData.tier : ""}`;
+}
+
+function localDateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+async function fetchJson(file) {
+  const response = await fetch(`${RAW}/${file}?t=${Date.now()}`, {cache:"no-store"});
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return response.json();
+}
+
+async function refreshOverlay() {
+  try {
+    const [history, matches, health] = await Promise.all([
+      fetchJson("history.json"),
+      fetchJson("manual_matches.json"),
+      fetchJson("health.json")
+    ]);
+
+    const latest = Array.isArray(history) && history.length
+      ? history[history.length-1] : null;
+
+    const today = localDateKey(new Date());
+    const todaysMatches = Array.isArray(matches)
+      ? matches.filter(m => m && m.Date === today) : [];
+
+    const wins = todaysMatches.filter(m => String(m.Result).toLowerCase() === "win").length;
+    const losses = todaysMatches.filter(m => String(m.Result).toLowerCase() === "loss").length;
+
+    $("wins").textContent = wins;
+    $("losses").textContent = losses;
+
+    const competitive = latest && latest.profile_summary && latest.profile_summary.competitive;
+    const consoleRanks = competitive && competitive.console ? competitive.console : {};
+
+    $("tank").textContent = rankLabel(consoleRanks.tank);
+    $("damage").textContent = rankLabel(consoleRanks.damage);
+    $("support").textContent = rankLabel(consoleRanks.support);
+
+    let checked = "Profile check unavailable";
+
+    if (health && health.checked_at) {
+      const d = new Date(health.checked_at);
+      checked = "Profile checked " + d.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    $("status").textContent =
+      `${checked} · ${todaysMatches.length} matches logged today`;
+
+    $("status").classList.remove("error");
+
+  } catch (error) {
+    $("status").textContent =
+      "Could not load tracker files — check repository visibility and file names.";
+    $("status").classList.add("error");
+  }
+}
+
+refreshOverlay();
+setInterval(refreshOverlay, 60000);
 </script>
 </body>
 </html>
