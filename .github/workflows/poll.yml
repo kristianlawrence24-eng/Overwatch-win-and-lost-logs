@@ -1,4 +1,3 @@
-
 name: Poll Overwatch public profile
 
 on:
@@ -30,7 +29,7 @@ jobs:
 
       - name: Poll Overwatch profile
         env:
-          OVERWATCH_BATTLETAG: "Ttvleopard#2433"
+          OVERWATCH_BATTLETAG: "ttvleopard#2433"
         run: python poller.py
 
       - name: Save history
