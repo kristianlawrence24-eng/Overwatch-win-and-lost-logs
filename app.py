@@ -91,16 +91,26 @@ def load_health():
         return data if isinstance(data, dict) else None
     except Exception:
         return None
-            new_games, new_rate = get_general_stats(current.get("stats_summary") or {})
+
+# Calculate activity between saved profile snapshots.
+activity = []
+
+for previous, current in zip(history, history[1:]):
+    old_games, old_rate = get_general_stats(previous.get("stats_summary") or {})
+    new_games, new_rate = get_general_stats(current.get("stats_summary") or {})
+
     if old_games is None or new_games is None:
         continue
+
     delta = round(new_games - old_games)
     if delta <= 0:
         continue
+
     old_wins = round(old_games * old_rate / 100) if old_rate is not None else None
     new_wins = round(new_games * new_rate / 100) if new_rate is not None else None
     win_delta = max(0, new_wins - old_wins) if old_wins is not None and new_wins is not None else None
     loss_delta = max(0, delta - win_delta) if win_delta is not None else None
+
     activity.append({
         "From": previous.get("checked_at", ""),
         "To": current.get("checked_at", ""),
