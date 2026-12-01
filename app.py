@@ -1,10 +1,12 @@
 import json
+import base64
 from pathlib import Path
 from datetime import datetime, timezone, date
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+import requests
 from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(page_title="Ttvleopard | Overwatch Tracker", page_icon="🎮", layout="wide")
@@ -20,6 +22,64 @@ html, body, [data-testid="stMarkdownContainer"], [data-testid="stMetricLabel"],
 """, unsafe_allow_html=True)
 
 HISTORY_FILE = Path("history.json")
+
+
+# Persistent manual-match storage in this GitHub repository.
+# Configure these values in Streamlit app Settings -> Secrets.
+DEFAULT_REPO = "kristianlawrence24-eng/Overwatch-win-and-lost-logs"
+MATCHES_PATH = "manual_matches.json"
+
+def github_settings():
+    try:
+        token = st.secrets["GITHUB_TOKEN"]
+    except Exception:
+        token = None
+    try:
+        repo = st.secrets.get("GITHUB_REPO", DEFAULT_REPO)
+        branch = st.secrets.get("GITHUB_BRANCH", "main")
+    except Exception:
+        repo, branch = DEFAULT_REPO, "main"
+    return token, repo, branch
+
+def github_read_matches():
+    token, repo, branch = github_settings()
+    if not token:
+        return [], None, "GitHub storage is not configured yet."
+    url = f"https://api.github.com/repos/{repo}/contents/{MATCHES_PATH}"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28"}
+    response = requests.get(url, headers=headers, params={"ref": branch}, timeout=20)
+    if response.status_code == 404:
+        return [], None, None
+    if not response.ok:
+        return [], None, f"GitHub read failed ({response.status_code}): {response.text[:250]}"
+    data = response.json()
+    try:
+        raw = base64.b64decode(data["content"]).decode("utf-8")
+        matches = json.loads(raw)
+        if not isinstance(matches, list):
+            matches = []
+        return matches, data.get("sha"), None
+    except Exception as exc:
+        return [], data.get("sha"), f"Could not parse saved match log: {exc}"
+
+def github_save_matches(matches):
+    token, repo, branch = github_settings()
+    if not token:
+        return False, "GitHub storage is not configured. Add GITHUB_TOKEN to Streamlit Secrets."
+    url = f"https://api.github.com/repos/{repo}/contents/{MATCHES_PATH}"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28"}
+    current = requests.get(url, headers=headers, params={"ref": branch}, timeout=20)
+    sha = current.json().get("sha") if current.status_code == 200 else None
+    content = base64.b64encode(json.dumps(matches, indent=2).encode("utf-8")).decode("ascii")
+    payload = {"message": "Save Overwatch manual match log", "content": content, "branch": branch}
+    if sha:
+        payload["sha"] = sha
+    response = requests.put(url, headers=headers, json=payload, timeout=20)
+    if response.ok:
+        return True, "Match log saved permanently to your GitHub repository."
+    return False, f"GitHub save failed ({response.status_code}): {response.text[:300]}"
 
 def load_history():
     try:
@@ -151,8 +211,12 @@ else:
 st.markdown("## 📝 Match-by-match log")
 st.write("The public OverFast profile API does not provide a recent individual-match feed. You can record match details here manually; automatic profile changes are shown separately above.")
 
-if "manual_matches" not in st.session_state:
-    st.session_state.manual_matches = []
+saved_matches, matches_sha, matches_error = github_read_matches()
+if matches_error:
+    st.warning(matches_error)
+token_configured, _, _ = github_settings()
+if not token_configured:
+    st.info("Permanent match saving needs a GitHub token. Your existing automatic rank/stat tracking continues without it.")
 
 with st.form("add_match", clear_on_submit=True):
     left, right = st.columns(2)
@@ -162,21 +226,29 @@ with st.form("add_match", clear_on_submit=True):
     map_name = left2.text_input("Map (optional)", placeholder="e.g. King's Row")
     hero_name = right2.text_input("Hero (optional)", placeholder="e.g. D.Va")
     notes = st.text_input("Notes (optional)", placeholder="Role, rank change, or anything to remember")
-    submitted = st.form_submit_button("Add match to this session's log")
+    submitted = st.form_submit_button("Save match permanently")
     if submitted:
-        st.session_state.manual_matches.append({
+        new_entry = {
             "Date": match_date.isoformat(),
             "Result": result,
             "Map": map_name,
             "Hero": hero_name,
             "Notes": notes,
-        })
-        st.success("Match added to the current dashboard session.")
+            "Saved at UTC": datetime.now(timezone.utc).isoformat(),
+        }
+        updated_matches = saved_matches + [new_entry]
+        with st.spinner("Saving match to GitHub…"):
+            ok, message = github_save_matches(updated_matches)
+        if ok:
+            st.success(message)
+            st.rerun()
+        else:
+            st.error(message)
 
-if st.session_state.manual_matches:
-    matches_df = pd.DataFrame(st.session_state.manual_matches)
-    wins_count = int((matches_df["Result"] == "Win").sum())
-    losses_count = int((matches_df["Result"] == "Loss").sum())
+if saved_matches:
+    matches_df = pd.DataFrame(saved_matches)
+    wins_count = int((matches_df["Result"] == "Win").sum()) if "Result" in matches_df else 0
+    losses_count = int((matches_df["Result"] == "Loss").sum()) if "Result" in matches_df else 0
     played_count = len(matches_df)
     match_rate = (wins_count / (wins_count + losses_count) * 100) if wins_count + losses_count else 0
     x,y,z = st.columns(3)
@@ -186,9 +258,8 @@ if st.session_state.manual_matches:
     st.dataframe(matches_df.iloc[::-1], use_container_width=True, hide_index=True)
     st.download_button("Download match log (CSV)", matches_df.to_csv(index=False).encode("utf-8"),
                        file_name="ttvleopard_match_log.csv", mime="text/csv")
-    st.warning("Manual entries currently last for this active Streamlit session. Download the CSV to keep them; persistent cross-session saving needs a database or a configured secure storage connection.")
 else:
-    st.caption("No manual matches logged yet.")
+    st.caption("No matches saved yet. Entries will be stored in your GitHub repository and survive app restarts.")
 
 st.download_button("Download automatic profile history (JSON)",
                    json.dumps(history, indent=2).encode("utf-8"),
@@ -204,3 +275,20 @@ with st.expander("Profile/API details"):
     st.json({"competitive": summary.get("competitive", {}), "general_stats": stats.get("general", {})})
 
 st.caption("Unofficial tracker using public OverFast career-profile data. It does not connect directly to Xbox Live or observe matches in progress. Profile data may be delayed or cached; GitHub scheduled runs are best-effort.")
+
+
+with st.expander("Set up permanent match storage (one-time setup)"):
+    st.markdown("""
+    1. In GitHub, create a **fine-grained personal access token** for only this repository.
+    2. Give it **Contents: Read and write** permission.
+    3. In Streamlit, open **Manage app → Settings → Secrets**.
+    4. Add the following, replacing the token with your own secret. Never paste the token into chat or into your Python file.
+
+    ```toml
+    GITHUB_TOKEN = "paste_your_token_here"
+    GITHUB_REPO = "kristianlawrence24-eng/Overwatch-win-and-lost-logs"
+    GITHUB_BRANCH = "main"
+    ```
+
+    5. Save the secrets and reboot the Streamlit app.
+    """)
