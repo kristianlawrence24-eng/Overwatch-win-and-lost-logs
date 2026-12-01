@@ -7,19 +7,89 @@ import requests
 
 API = "https://overfast-api.tekrop.fr"
 BATTLETAG = os.getenv("OVERWATCH_BATTLETAG", "Ttvleopard#2433")
-PLATFORM = "console"
-GAMEMODE = "competitive"
 HISTORY_FILE = Path("history.json")
 MAX_RECORDS = 5000
 
 
-def get_json(url, params=None):
+def get_json(path, params=None):
     response = requests.get(
-        url, params=params, timeout=30,
-        headers={"User-Agent": "TtvleopardOverwatchTracker/1.0"}
+        f"{API}{path}",
+        params=params,
+        timeout=30,
+        headers={"User-Agent": "TtvleopardOverwatchTracker/1.1"},
     )
+    if response.status_code == 404:
+        raise RuntimeError(
+            f"OverFast returned 404 for {response.url}. "
+            "The player may not be indexed, the BattleTag may be mistyped, "
+            "or the Overwatch Career Profile may not be Public."
+        )
     response.raise_for_status()
     return response.json()
+
+
+def as_candidates(payload):
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict):
+        # Tolerate common API response wrappers.
+        for key in ("players", "results", "data", "items"):
+            if isinstance(payload.get(key), list):
+                return payload[key]
+    return []
+
+
+def find_player_id():
+    # Search first: the API may return the canonical BattleTag casing / player_id.
+    search_term = BATTLETAG.strip()
+    candidates = as_candidates(get_json("/players", {"name": search_term, "limit": 20}))
+
+    if not candidates:
+        # Some public search indexes respond better to the name without the suffix.
+        name_only = search_term.split("#", 1)[0].strip()
+        if name_only and name_only != search_term:
+            candidates = as_candidates(
+                get_json("/players", {"name": name_only, "limit": 20})
+            )
+
+    if not candidates:
+        raise RuntimeError(
+            f"No player results found for {search_term!r}. "
+            "Check the BattleTag spelling and make sure Career Profile Visibility is Public."
+        )
+
+    target = search_term.replace("#", "-").casefold()
+    # Prefer an exact BattleTag/player_id match, ignoring case.
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        possible = [
+            candidate.get("player_id"),
+            candidate.get("name"),
+            candidate.get("username"),
+        ]
+        for value in possible:
+            if isinstance(value, str) and value.replace("#", "-").casefold() == target:
+                return candidate.get("player_id") or value.replace("#", "-")
+
+    # If search returns only one candidate, use its canonical ID.
+    if len(candidates) == 1 and isinstance(candidates[0], dict):
+        only = candidates[0]
+        player_id = only.get("player_id")
+        if player_id:
+            return player_id
+
+    choices = []
+    for candidate in candidates[:10]:
+        if isinstance(candidate, dict):
+            choices.append(
+                str(candidate.get("player_id") or candidate.get("name") or candidate.get("username") or candidate)
+            )
+    raise RuntimeError(
+        "The BattleTag search returned multiple possible profiles but no exact match. "
+        "Search results: " + ", ".join(choices)
+        + ". Check the BattleTag in the GitHub workflow environment variable."
+    )
 
 
 def find_number(obj, names):
@@ -41,7 +111,6 @@ def find_number(obj, names):
 
 
 def extract_ranks(summary):
-    # Keep the original profile fields available in the dashboard as well.
     ranks = {}
     role_aliases = {
         "tank": ("tank",),
@@ -50,6 +119,7 @@ def extract_ranks(summary):
     }
     tiers = ("bronze", "silver", "gold", "platinum", "diamond",
              "master", "grandmaster", "champion")
+
     def walk(value, path=""):
         if isinstance(value, dict):
             for key, child in value.items():
@@ -63,20 +133,21 @@ def extract_ranks(summary):
                                 ranks[role.title()] = text
                 walk(child, child_path)
         elif isinstance(value, list):
-            for i, child in enumerate(value):
-                walk(child, f"{path}[{i}]")
+            for index, child in enumerate(value):
+                walk(child, f"{path}[{index}]")
+
     walk(summary)
     return ranks
 
 
 def main():
-    # OverFast expects the # in a BattleTag to be replaced with a hyphen.
-    player_id = BATTLETAG.strip().replace("#", "-").replace(" ", "")
-    quoted = requests.utils.quote(player_id, safe="-")
-    summary = get_json(f"{API}/players/{quoted}/summary")
+    player_id = find_player_id()
+    quoted = requests.utils.quote(str(player_id), safe="-")
+
+    summary = get_json(f"/players/{quoted}/summary")
     stats = get_json(
-        f"{API}/players/{quoted}/stats/summary",
-        {"gamemode": GAMEMODE, "platform": PLATFORM}
+        f"/players/{quoted}/stats/summary",
+        {"gamemode": "competitive", "platform": "console"},
     )
 
     wins = find_number(stats, ["games_won", "gamesWon", "wins"])
@@ -92,8 +163,9 @@ def main():
     snapshot = {
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "battletag": BATTLETAG,
-        "platform": PLATFORM,
-        "gamemode": GAMEMODE,
+        "player_id": player_id,
+        "platform": "console",
+        "gamemode": "competitive",
         "wins": wins,
         "losses": losses,
         "games_played": played,
@@ -113,15 +185,14 @@ def main():
     else:
         history = []
 
-    # Avoid writing duplicate snapshots when the public profile has not changed.
     comparison_keys = ("wins", "losses", "games_played", "win_rate", "ranks")
-    if not history or any(history[-1].get(k) != snapshot.get(k) for k in comparison_keys):
+    if not history or any(history[-1].get(key) != snapshot.get(key) for key in comparison_keys):
         history.append(snapshot)
         history = history[-MAX_RECORDS:]
         HISTORY_FILE.write_text(json.dumps(history, indent=2), encoding="utf-8")
-        print(f"Saved new snapshot. Total history records: {len(history)}")
+        print(f"Saved new snapshot for {player_id}. Total history records: {len(history)}")
     else:
-        print("No profile changes since the previous successful poll; history unchanged.")
+        print(f"Profile found ({player_id}); no tracked stats changed since previous poll.")
 
 
 if __name__ == "__main__":
