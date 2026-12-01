@@ -116,6 +116,17 @@ def health_is_recent(health, minutes=30):
         return False
        
 history = load_history()
+health = load_health()
+
+st_autorefresh(interval=60_000, key="dashboard_refresh")
+
+if not history:
+    st.info("Waiting for the first successful cloud snapshot. Check GitHub Actions.")
+    st.stop()
+
+latest = history[-1]
+summary = latest.get("profile_summary") or {}
+stats = latest.get("stats_summary") or {}
 
 # Calculate activity between saved profile snapshots.
 activity = []
