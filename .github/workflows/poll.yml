@@ -1,0 +1,44 @@
+
+name: Poll Overwatch public profile
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: overwatch-profile-poller
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Poll Overwatch profile
+        env:
+          OVERWATCH_BATTLETAG: "Ttvleopard#2433"
+        run: python poller.py
+
+      - name: Save history
+        run: |
+          if [[ -n "$(git status --porcelain history.json)" ]]; then
+            git config user.name "overwatch-tracker-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add history.json
+            git commit -m "Update Overwatch history"
+            git push
+          fi
