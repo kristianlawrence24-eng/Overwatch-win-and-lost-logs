@@ -77,10 +77,10 @@
   </div>
   <div class="content">
     <div class="card">
-      <div class="label">Today's results</div>
+      <div class="label">Latest profile totals</div>
       <div class="record">
-        <div class="record-item"><div class="num win" id="wins">—</div><div class="record-caption">WINS</div></div>
-        <div class="record-item"><div class="num loss" id="losses">—</div><div class="record-caption">LOSSES</div></div>
+        <div class="record-item"><div class="num win" id="wins">—</div><div class="record-caption">PROFILE WINS</div></div>
+        <div class="record-item"><div class="num loss" id="losses">—</div><div class="record-caption">PROFILE LOSSES</div></div>
       </div>
     </div>
     <div class="card">
@@ -135,8 +135,8 @@ async function refreshOverlay() {
     const todaysMatches = Array.isArray(matches)
       ? matches.filter(m => m && m.Date === today) : [];
 
-    $("wins").textContent = todaysMatches.filter(m => String(m.Result).toLowerCase() === "win").length;
-    $("losses").textContent = todaysMatches.filter(m => String(m.Result).toLowerCase() === "loss").length;
+    $("wins").textContent = latest?.wins ?? "—";
+    $("losses").textContent = latest?.losses ?? "—";
 
     const competitive = latest?.profile_summary?.competitive;
     const consoleRanks = competitive?.console || {};
@@ -152,7 +152,7 @@ async function refreshOverlay() {
         })
       : "Profile check unavailable";
 
-    $("status").textContent = `${checked} · ${todaysMatches.length} matches logged today`;
+    $("status").textContent = `${checked} · ${todaysMatches.length} manual matches logged today`;
     $("status").classList.remove("error");
 
   } catch (error) {

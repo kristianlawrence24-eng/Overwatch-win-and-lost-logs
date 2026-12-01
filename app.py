@@ -128,6 +128,13 @@ latest = history[-1]
 summary = latest.get("profile_summary") or {}
 stats = latest.get("stats_summary") or {}
 
+st.markdown("## Latest published competitive totals")
+total_wins, total_losses, total_games = st.columns(3)
+total_wins.metric("PROFILE WINS", latest.get("wins") if latest.get("wins") is not None else "—")
+total_losses.metric("PROFILE LOSSES", latest.get("losses") if latest.get("losses") is not None else "—")
+total_games.metric("GAMES PLAYED", latest.get("games_played") if latest.get("games_played") is not None else "—")
+st.caption("These totals come from the public Overwatch profile. They update when Blizzard publishes new profile statistics; the match-by-match log below is manual.")
+
 # Calculate activity between saved profile snapshots.
 activity = []
 for previous, current in zip(history, history[1:]):
