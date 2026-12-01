@@ -1,4 +1,97 @@
-    new_games, new_rate = get_general_stats(current.get("stats_summary") or {})
+import json
+import base64
+from pathlib import Path
+from datetime import datetime, timezone, date
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+import requests
+from streamlit_autorefresh import st_autorefresh
+
+st.set_page_config(page_title="Ttvleopard | Overwatch Tracker", page_icon="🎮", layout="wide")
+
+st.markdown("""
+<style>
+.stApp {background: radial-gradient(ellipse at top, #252b3b 0%, #10131c 58%, #090b11 100%); color:#f3f5fa;}
+html, body, [data-testid="stMarkdownContainer"], [data-testid="stMetricLabel"],
+[data-testid="stMetricValue"], p, label, h1, h2, h3, h4 {color:#f3f5fa !important;}
+[data-testid="stMetric"] {background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);padding:16px;border-radius:14px;}
+[data-testid="stMetricValue"] {font-weight:800;}
+</style>
+""", unsafe_allow_html=True)
+
+HISTORY_FILE = Path("history.json")
+
+
+# Persistent manual-match storage in this GitHub repository.
+# Configure these values in Streamlit app Settings -> Secrets.
+DEFAULT_REPO = "kristianlawrence24-eng/Overwatch-win-and-lost-logs"
+MATCHES_PATH = "manual_matches.json"
+HEALTH_URL = "https://raw.githubusercontent.com/kristianlawrence24-eng/Overwatch-win-and-lost-logs/main/health.json"
+
+def github_settings():
+    try:
+        token = st.secrets["GITHUB_TOKEN"]
+    except Exception:
+        token = None
+    try:
+        repo = st.secrets.get("GITHUB_REPO", DEFAULT_REPO)
+        branch = st.secrets.get("GITHUB_BRANCH", "main")
+    except Exception:
+        repo, branch = DEFAULT_REPO, "main"
+    return token, repo, branch
+
+def github_read_matches():
+    token, repo, branch = github_settings()
+    if not token:
+        return [], None, "GitHub storage is not configured yet."
+    url = f"https://api.github.com/repos/{repo}/contents/{MATCHES_PATH}"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28"}
+    response = requests.get(url, headers=headers, params={"ref": branch}, timeout=20)
+    if response.status_code == 404:
+        return [], None, None
+    if not response.ok:
+        return [], None, f"GitHub read failed ({response.status_code}): {response.text[:250]}"
+    data = response.json()
+    try:
+        raw = base64.b64decode(data["content"]).decode("utf-8")
+        matches = json.loads(raw)
+        if not isinstance(matches, list):
+            matches = []
+        return matches, data.get("sha"), None
+    except Exception as exc:
+        return [], data.get("sha"), f"Could not parse saved match log: {exc}"
+
+def github_save_matches(matches):
+    token, repo, branch = github_settings()
+    if not token:
+        return False, "GitHub storage is not configured. Add GITHUB_TOKEN to Streamlit Secrets."
+    url = f"https://api.github.com/repos/{repo}/contents/{MATCHES_PATH}"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28"}
+    current = requests.get(url, headers=headers, params={"ref": branch}, timeout=20)
+    sha = current.json().get("sha") if current.status_code == 200 else None
+    content = base64.b64encode(json.dumps(matches, indent=2).encode("utf-8")).decode("ascii")
+    payload = {"message": "Save Overwatch manual match log", "content": content, "branch": branch}
+    if sha:
+        payload["sha"] = sha
+    response = requests.put(url, headers=headers, json=payload, timeout=20)
+    if response.ok:
+        return True, "Match log saved permanently to your GitHub repository."
+    return False, f"GitHub save failed ({response.status_code}): {response.text[:300]}"
+
+def load_health():
+    try:
+        response = requests.get(HEALTH_URL, params={"t": datetime.now(timezone.utc).timestamp()},
+                                timeout=10, headers={"Cache-Control": "no-cache"})
+        response.raise_for_status()
+        data = response.json()
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+            new_games, new_rate = get_general_stats(current.get("stats_summary") or {})
     if old_games is None or new_games is None:
         continue
     delta = round(new_games - old_games)
