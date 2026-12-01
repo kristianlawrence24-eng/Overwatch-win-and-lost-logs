@@ -84,17 +84,41 @@ def github_save_matches(matches):
 
 def load_health():
     try:
-        response = requests.get(HEALTH_URL, params={"t": datetime.now(timezone.utc).timestamp()},
-                                timeout=10, headers={"Cache-Control": "no-cache"})
+        response = requests.get(
+            HEALTH_URL,
+            params={"t": datetime.now(timezone.utc).timestamp()},
+            timeout=10,
+            headers={"Cache-Control": "no-cache"}
+        )
         response.raise_for_status()
         data = response.json()
         return data if isinstance(data, dict) else None
     except Exception:
         return None
 
+
+def load_history():
+    try:
+        data = json.loads(HISTORY_FILE.read_text(encoding="utf-8")) if HISTORY_FILE.exists() else []
+        return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def health_is_recent(health, minutes=30):
+    if not health or health.get("status") != "success" or not health.get("checked_at"):
+        return False
+    try:
+        checked = datetime.fromisoformat(health["checked_at"].replace("Z", "+00:00"))
+        age = (datetime.now(timezone.utc) - checked.astimezone(timezone.utc)).total_seconds()
+        return 0 <= age <= minutes * 60
+    except Exception:
+        return False
+       
+history = load_history()
+
 # Calculate activity between saved profile snapshots.
 activity = []
-
 for previous, current in zip(history, history[1:]):
     old_games, old_rate = get_general_stats(previous.get("stats_summary") or {})
     new_games, new_rate = get_general_stats(current.get("stats_summary") or {})
