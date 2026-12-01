@@ -4,6 +4,33 @@ import requests
 
 from datetime import datetime, timezone
 from pathlib import Path
+
+import json
+import os
+import requests
+
+from datetime import datetime, timezone
+from pathlib import Path
+
+API = "https://overfast-api.tekrop.fr"
+BATTLETAG = os.getenv("OVERWATCH_BATTLETAG", "ttvleopard#2433")
+PLAYER_ID = BATTLETAG.strip().replace("#", "-")
+HISTORY_FILE = Path("history.json")
+HEALTH_FILE = Path("health.json")
+
+
+def get_json(path, params=None):
+    response = requests.get(
+        f"{API}{path}",
+        params=params,
+        timeout=30,
+        headers={"User-Agent": "TtvleopardOverwatchTracker/1.2"},
+    )
+    if response.status_code == 404:
+        raise RuntimeError("Player not found. Check BattleTag and public profile visibility.")
+    response.raise_for_status()
+    return response.json()
+
 def find_number(obj, names):
     wanted = {x.lower().replace("_", "").replace(" ", "") for x in names}
     if isinstance(obj, dict):
