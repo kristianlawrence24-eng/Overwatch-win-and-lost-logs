@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ttvleopard Overwatch Live Overlay</title>
+<style>
+  :root {
+    --panel: rgba(12, 8, 16, .92);
+    --line: rgba(202, 160, 190, .30);
+    --text: #f8edf5;
+    --muted: #c0a8bb;
+    --gold: #d9b6d0;
+    --green: #8ee0ad;
+    --red: #f08b9c;
+    --purple: #b78acb;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    color: var(--text);
+  }
+  /* Compact gothic HUD on a transparent 1920x1080 canvas. */
+  .hud {
+    position: absolute; left: 34px; bottom: 34px;
+    width: 610px; padding: 13px 16px 11px;
+    border: 1px solid rgba(207, 159, 194, .48);
+    border-radius: 13px;
+    background:
+      linear-gradient(135deg, rgba(15, 8, 19, .96), rgba(37, 17, 37, .92)),
+      repeating-linear-gradient(45deg, transparent 0 8px, rgba(255,255,255,.02) 8px 9px);
+    box-shadow: 0 7px 26px rgba(0,0,0,.42), inset 0 0 18px rgba(183,138,203,.09);
+  }
+  .hud:before {
+    content:"✦"; position:absolute; top:7px; right:12px;
+    color:var(--purple); font-size:15px; opacity:.85;
+  }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:9px; padding-bottom:8px; border-bottom:1px solid rgba(207,159,194,.2); }
+  .brand { font-size:17px; font-weight:900; letter-spacing:.09em; text-shadow:0 0 10px rgba(183,138,203,.35); }
+  .sub { color:var(--muted); font-size:9px; margin-top:3px; letter-spacing:.12em; text-transform:uppercase; }
+  .live { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:9px; text-transform:uppercase; letter-spacing:.12em; white-space:nowrap; }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 9px var(--green); }
+  .content { display:grid; grid-template-columns: .92fr 1.55fr; gap:8px; }
+  .card { background:rgba(255,255,255,.045); border:1px solid rgba(207,159,194,.20); border-radius:9px; padding:9px 10px; }
+  .label { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-bottom:7px; }
+  .record { display:flex; align-items:center; justify-content:space-around; gap:7px; }
+  .record-item { text-align:center; min-width:54px; }
+  .num { font-family:Georgia,serif; font-size:27px; font-weight:900; line-height:1; }
+  .win { color:var(--green); } .loss { color:var(--red); }
+  .record-caption { color:var(--muted); font-size:9px; margin-top:4px; font-weight:800; letter-spacing:.12em; }
+  .ranks { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .rank { text-align:center; padding:8px 4px; border-radius:7px; background:rgba(183,138,203,.075); border:1px solid rgba(207,159,194,.14); }
+  .role { color:var(--muted); font-size:8px; font-weight:900; letter-spacing:.13em; }
+  .tier { font-size:14px; font-weight:900; margin-top:4px; white-space:nowrap; }
+  .foot { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:8px; margin-top:8px; letter-spacing:.025em; }
+  .error { color:#ffd0d0; }
+  @media (max-width:700px) {
+    .hud { left:2%; bottom:2%; width:96%; padding:10px; }
+    .brand {font-size:15px}
+    .content {grid-template-columns:.9fr 1.5fr; gap:6px}
+    .num {font-size:23px}
+    .tier {font-size:12px}
+    .card {padding:7px}
+  }
+</style>
+</head>
+<body>
+<section class="hud">
+  <div class="top">
+    <div>
+      <div class="brand">🎮 TTVLEOPARD · OVERWATCH 2</div>
+      <div class="sub">XBOX SERIES X|S · COMPETITIVE TRACKER</div>
+    </div>
+    <div class="live"><span class="dot" id="health-dot"></span><span id="health-label">CHECKING</span></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="label">Today's results</div>
+      <div class="record">
+        <div class="record-item"><div class="num win" id="wins">—</div><div class="record-caption">WINS</div></div>
+        <div class="record-item"><div class="num loss" id="losses">—</div><div class="record-caption">LOSSES</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Current competitive ranks</div>
+      <div class="ranks">
+        <div class="rank"><div class="role">TANK</div><div class="tier" id="tank">—</div></div>
+        <div class="rank"><div class="role">DAMAGE</div><div class="tier" id="damage">—</div></div>
+        <div class="rank"><div class="role">SUPPORT</div><div class="tier" id="support">—</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span id="status">Connecting to tracker…</span><span>Updates automatically every 60 seconds</span></div>
+</section>
+<script>
+const OWNER = "kristianlawrence24-eng";
+const REPO = "Overwatch-win-and-lost-logs";
+const BRANCH = "main";
+const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
+const $ = id => document.getElementById(id);
+
+function rankLabel(roleData) {
+  if (!roleData || typeof roleData !== "object") return "—";
+  if (!roleData.division) return "Unranked";
+  const division = String(roleData.division).replaceAll("_", " ");
+  const title = division.charAt(0).toUpperCase() + division.slice(1);
+  return `${title}${roleData.tier !== undefined && roleData.tier !== null ? " " + roleData.tier : ""}`;
+}
+function localDateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+async function fetchJson(file) {
+  const response = await fetch(`${RAW}/${file}?t=${Date.now()}`, {cache:"no-store"});
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return response.json();
+}
+async function refreshOverlay() {
+  try {
+    const [history, matches, health] = await Promise.all([
+      fetchJson("history.json"),
+      fetchJson("manual_matches.json"),
+      fetchJson("health.json")
+    ]);
+    const latest = Array.isArray(history) && history.length ? history[history.length-1] : null;
+    const today = localDateKey(new Date());
+    const todaysMatches = Array.isArray(matches) ? matches.filter(m => m && m.Date === today) : [];
+    const wins = todaysMatches.filter(m => String(m.Result).toLowerCase() === "win").length;
+    const losses = todaysMatches.filter(m => String(m.Result).toLowerCase() === "loss").length;
+    $("wins").textContent = wins;
+    $("losses").textContent = losses;
+    const competitive = latest && latest.profile_summary && latest.profile_summary.competitive;
+    const consoleRanks = competitive && competitive.console ? competitive.console : {};
+    $("tank").textContent = rankLabel(consoleRanks.tank);
+    $("damage").textContent = rankLabel(consoleRanks.damage);
+    $("support").textContent = rankLabel(consoleRanks.support);
+    let checked = "Profile snapshot unavailable";
+    if (latest && latest.checked_at) {
+      const d = new Date(latest.checked_at);
+      checked = "Profile checked " + d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    }
+    const healthDate = health && health.checked_at ? new Date(health.checked_at) : null;
+    const ageMinutes = healthDate ? (Date.now() - healthDate.getTime()) / 60000 : Infinity;
+    const healthy = health && health.status === "success" && ageMinutes >= 0 && ageMinutes <= 30;
+    const dot = $("health-dot");
+    dot.style.background = healthy ? "var(--green)" : "var(--red)";
+    dot.style.boxShadow = healthy ? "0 0 9px var(--green)" : "0 0 9px var(--red)";
+    $("health-label").textContent = healthy ? "CONNECTED" : "CHECK STALE / ERROR";
+    const healthText = healthDate
+      ? `Last successful check ${healthDate.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}`
+      : "No successful check recorded";
+    $("status").textContent = `${healthText} · ${todaysMatches.length} matches logged today`;
+    $("status").classList.toggle("error", !healthy);
+  } catch (error) {
+    $("health-label").textContent = "OFFLINE";
+    $("health-dot").style.background = "var(--red)";
+    $("health-dot").style.boxShadow = "0 0 9px var(--red)";
+    $("status").textContent = "Could not load tracker status — check that health.json is published.";
+    $("status").classList.add("error");
+  }
+}
+refreshOverlay();
+setInterval(refreshOverlay, 60000);
+</script>
+</body>
+</html>
