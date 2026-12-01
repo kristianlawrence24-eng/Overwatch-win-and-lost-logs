@@ -3,7 +3,7 @@ name: Schedule Test
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "37 * * * *"
   workflow_dispatch:
 
 jobs:
