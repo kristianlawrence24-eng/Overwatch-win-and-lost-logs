@@ -77,10 +77,10 @@
   </div>
   <div class="content">
     <div class="card">
-      <div class="label">Latest profile totals</div>
+      <div class="label">Today's profile results</div>
       <div class="record">
-        <div class="record-item"><div class="num win" id="wins">—</div><div class="record-caption">PROFILE WINS</div></div>
-        <div class="record-item"><div class="num loss" id="losses">—</div><div class="record-caption">PROFILE LOSSES</div></div>
+        <div class="record-item"><div class="num win" id="wins">—</div><div class="record-caption">WINS TODAY</div></div>
+        <div class="record-item"><div class="num loss" id="losses">—</div><div class="record-caption">LOSSES TODAY</div></div>
       </div>
     </div>
     <div class="card">
@@ -122,21 +122,19 @@ async function fetchJson(file) {
 
 async function refreshOverlay() {
   try {
-    const [history, matches, health] = await Promise.all([
+    const [history, health, daily] = await Promise.all([
       fetchJson("history.json"),
-      fetchJson("manual_matches.json"),
-      fetchJson("health.json")
+      fetchJson("health.json"),
+      fetchJson("daily_stats.json")
     ]);
 
     const latest = Array.isArray(history) && history.length
       ? history[history.length-1] : null;
 
     const today = localDateKey(new Date());
-    const todaysMatches = Array.isArray(matches)
-      ? matches.filter(m => m && m.Date === today) : [];
-
-    $("wins").textContent = latest?.wins ?? "—";
-    $("losses").textContent = latest?.losses ?? "—";
+    const dailyIsCurrent = daily?.date === today;
+    $("wins").textContent = dailyIsCurrent ? daily.wins : 0;
+    $("losses").textContent = dailyIsCurrent ? daily.losses : 0;
 
     const competitive = latest?.profile_summary?.competitive;
     const consoleRanks = competitive?.console || {};
@@ -152,7 +150,7 @@ async function refreshOverlay() {
         })
       : "Profile check unavailable";
 
-    $("status").textContent = `${checked} · ${todaysMatches.length} manual matches logged today`;
+    $("status").textContent = `${checked} · daily totals reset at midnight UK time`;
     $("status").classList.remove("error");
 
   } catch (error) {

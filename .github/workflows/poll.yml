@@ -38,10 +38,10 @@ jobs:
       - name: Save profile history and health status
         if: always()
         run: |
-          if [[ -n "$(git status --porcelain history.json health.json)" ]]; then
+          if [[ -n "$(git status --porcelain history.json health.json daily_stats.json)" ]]; then
             git config user.name "overwatch-tracker-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add history.json health.json
+            git add history.json health.json daily_stats.json
             git commit -m "Update Overwatch tracker status"
             git pull --rebase origin main
             git push

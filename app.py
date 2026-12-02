@@ -2,6 +2,7 @@ import json
 import base64
 from pathlib import Path
 from datetime import datetime, timezone, date
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import plotly.express as px
@@ -22,6 +23,7 @@ html, body, [data-testid="stMarkdownContainer"], [data-testid="stMetricLabel"],
 """, unsafe_allow_html=True)
 
 HISTORY_FILE = Path("history.json")
+DAILY_STATS_FILE = Path("daily_stats.json")
 
 
 # Persistent manual-match storage in this GitHub repository.
@@ -105,6 +107,14 @@ def load_history():
         return []
 
 
+def load_daily_stats():
+    try:
+        data = json.loads(DAILY_STATS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def health_is_recent(health, minutes=30):
     if not health or health.get("status") != "success" or not health.get("checked_at"):
         return False
@@ -127,13 +137,16 @@ if not history:
 latest = history[-1]
 summary = latest.get("profile_summary") or {}
 stats = latest.get("stats_summary") or {}
+daily_stats = load_daily_stats()
+today_uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+daily_is_current = daily_stats.get("date") == today_uk
 
-st.markdown("## Latest published competitive totals")
+st.markdown("## Today's automatic profile results")
 total_wins, total_losses, total_games = st.columns(3)
-total_wins.metric("PROFILE WINS", latest.get("wins") if latest.get("wins") is not None else "—")
-total_losses.metric("PROFILE LOSSES", latest.get("losses") if latest.get("losses") is not None else "—")
-total_games.metric("GAMES PLAYED", latest.get("games_played") if latest.get("games_played") is not None else "—")
-st.caption("These totals come from the public Overwatch profile. They update when Blizzard publishes new profile statistics; the match-by-match log below is manual.")
+total_wins.metric("WINS TODAY", daily_stats.get("wins", 0) if daily_is_current else 0)
+total_losses.metric("LOSSES TODAY", daily_stats.get("losses", 0) if daily_is_current else 0)
+total_games.metric("PROFILE GAMES PLAYED", latest.get("games_played") if latest.get("games_played") is not None else "—")
+st.caption("Daily results are calculated from changes in the public profile and reset at midnight UK time. Profile updates can lag behind matches; the match-by-match log below is manual.")
 
 # Calculate activity between saved profile snapshots.
 activity = []

@@ -4,6 +4,7 @@ import requests
 
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import json
 import os
@@ -17,6 +18,8 @@ BATTLETAG = os.getenv("OVERWATCH_BATTLETAG", "ttvleopard#2433")
 PLAYER_ID = BATTLETAG.strip().replace("#", "-")
 HISTORY_FILE = Path("history.json")
 HEALTH_FILE = Path("health.json")
+DAILY_STATS_FILE = Path("daily_stats.json")
+DAILY_TIMEZONE = ZoneInfo("Europe/London")
 
 
 def get_json(path, params=None):
@@ -82,6 +85,43 @@ def write_health(status, message, checked_at=None):
     HEALTH_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
+def update_daily_stats(wins, losses, checked_at):
+    if wins is None or losses is None:
+        return
+
+    today = datetime.now(DAILY_TIMEZONE).date().isoformat()
+    try:
+        previous = json.loads(DAILY_STATS_FILE.read_text(encoding="utf-8"))
+        if not isinstance(previous, dict):
+            previous = {}
+    except (json.JSONDecodeError, OSError):
+        previous = {}
+
+    if previous.get("date") != today:
+        baseline_wins = wins
+        baseline_losses = losses
+    else:
+        baseline_wins = previous.get("baseline_wins", wins)
+        baseline_losses = previous.get("baseline_losses", losses)
+        if wins < baseline_wins:
+            baseline_wins = wins
+        if losses < baseline_losses:
+            baseline_losses = losses
+
+    payload = {
+        "date": today,
+        "timezone": "Europe/London",
+        "wins": max(0, wins - baseline_wins),
+        "losses": max(0, losses - baseline_losses),
+        "profile_wins": wins,
+        "profile_losses": losses,
+        "baseline_wins": baseline_wins,
+        "baseline_losses": baseline_losses,
+        "checked_at": checked_at,
+    }
+    DAILY_STATS_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
 def main():
     quoted = requests.utils.quote(PLAYER_ID, safe="-")
     summary = get_json(f"/players/{quoted}/summary")
@@ -132,6 +172,7 @@ def main():
         print(f"Profile found for {PLAYER_ID}; no tracked values changed.")
 
     # This timestamp advances on every successful poll, even when stats are unchanged.
+    update_daily_stats(wins, losses, checked_at)
     write_health("success", "Profile check completed successfully.", checked_at)
     print(f"Health status updated at {checked_at}.")
 
