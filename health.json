@@ -1,6 +1,6 @@
 {
-  "status": "success",
-  "checked_at": "2026-12-04T15:04:21.220957+00:00",
-  "message": "Profile check completed successfully.",
+  "status": "error",
+  "checked_at": "2026-12-04T16:03:05.240470+00:00",
+  "message": "HTTPError: 504 Server Error: Gateway Timeout for url: https://overfast-api.tekrop.fr/players/ttvleopard-2433/stats/summary?gamemode=competitive&platform=console",
   "battletag": "ttvleopard#2433"
 }
