@@ -70,10 +70,10 @@
   </div>
   <div class="content">
     <div class="card">
-      <div class="label">Today's profile results</div>
+      <div class="label">Today's manually logged results</div>
       <div class="record">
-        <div class="record-item"><div class="num win" id="wins">—</div><div class="record-caption">WINS TODAY</div></div>
-        <div class="record-item"><div class="num loss" id="losses">—</div><div class="record-caption">LOSSES TODAY</div></div>
+        <div class="record-item"><div class="num win" id="wins">—</div><div class="record-caption">LOGGED WINS</div></div>
+        <div class="record-item"><div class="num loss" id="losses">—</div><div class="record-caption">LOGGED LOSSES</div></div>
       </div>
     </div>
     <div class="card">
@@ -111,15 +111,15 @@ async function fetchJson(file) {
 }
 async function refreshOverlay() {
   try {
-    const [history, daily] = await Promise.all([
+    const [history, matches] = await Promise.all([
       fetchJson("history.json"),
-      fetchJson("daily_stats.json")
+      fetchJson("manual_matches.json")
     ]);
     const latest = Array.isArray(history) && history.length ? history[history.length-1] : null;
     const today = localDateKey(new Date());
-    const dailyIsCurrent = daily?.date === today;
-    $("wins").textContent = dailyIsCurrent ? daily.wins : 0;
-    $("losses").textContent = dailyIsCurrent ? daily.losses : 0;
+    const todaysMatches = Array.isArray(matches) ? matches.filter(match => match && match.Date === today) : [];
+    $("wins").textContent = todaysMatches.filter(match => String(match.Result).toLowerCase() === "win").length;
+    $("losses").textContent = todaysMatches.filter(match => String(match.Result).toLowerCase() === "loss").length;
     const competitive = latest && latest.profile_summary && latest.profile_summary.competitive;
     const consoleRanks = competitive && competitive.console ? competitive.console : {};
     $("tank").textContent = rankLabel(consoleRanks.tank);
@@ -130,7 +130,7 @@ async function refreshOverlay() {
       const d = new Date(latest.checked_at);
       checked = "Profile checked " + d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
     }
-    $("status").textContent = `${checked} · daily totals reset at midnight UK time`;
+    $("status").textContent = `${checked} · manual results reset at midnight UK time`;
     $("status").classList.remove("error");
   } catch (error) {
     $("status").textContent = "Could not load public tracker files — check repository visibility and file names.";

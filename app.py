@@ -140,6 +140,10 @@ stats = latest.get("stats_summary") or {}
 daily_stats = load_daily_stats()
 today_uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
 daily_is_current = daily_stats.get("date") == today_uk
+saved_matches, matches_sha, matches_error = github_read_matches()
+if matches_error:
+    st.warning(matches_error)
+token_configured, _, _ = github_settings()
 
 st.markdown("## Today's automatic profile results")
 total_wins, total_losses, total_games = st.columns(3)
@@ -147,6 +151,29 @@ total_wins.metric("WINS TODAY", daily_stats.get("wins", 0) if daily_is_current e
 total_losses.metric("LOSSES TODAY", daily_stats.get("losses", 0) if daily_is_current else 0)
 total_games.metric("PROFILE GAMES PLAYED", latest.get("games_played") if latest.get("games_played") is not None else "—")
 st.caption("Daily results are calculated from changes in the public profile and reset at midnight UK time. Profile updates can lag behind matches; the match-by-match log below is manual.")
+
+st.markdown("### Quick log a result")
+quick_win, quick_loss = st.columns(2)
+if quick_win.button("Record Win", use_container_width=True, disabled=not token_configured):
+    entry = {"Date": today_uk, "Result": "Win", "Map": "", "Hero": "", "Notes": "",
+             "Saved at UTC": datetime.now(timezone.utc).isoformat()}
+    ok, message = github_save_matches(saved_matches + [entry])
+    if ok:
+        st.success("Win recorded.")
+        st.rerun()
+    else:
+        st.error(message)
+if quick_loss.button("Record Loss", use_container_width=True, disabled=not token_configured):
+    entry = {"Date": today_uk, "Result": "Loss", "Map": "", "Hero": "", "Notes": "",
+             "Saved at UTC": datetime.now(timezone.utc).isoformat()}
+    ok, message = github_save_matches(saved_matches + [entry])
+    if ok:
+        st.success("Loss recorded.")
+        st.rerun()
+    else:
+        st.error(message)
+if not token_configured:
+    st.caption("Add GITHUB_TOKEN to Streamlit Secrets to enable permanent match logging.")
 
 # Calculate activity between saved profile snapshots.
 activity = []
@@ -185,16 +212,9 @@ else:
 st.markdown("## 📝 Match-by-match log")
 st.write("The public OverFast profile API does not provide a recent individual-match feed. You can record match details here manually; automatic profile changes are shown separately above.")
 
-saved_matches, matches_sha, matches_error = github_read_matches()
-if matches_error:
-    st.warning(matches_error)
-token_configured, _, _ = github_settings()
-if not token_configured:
-    st.info("Permanent match saving needs a GitHub token. Your existing automatic rank/stat tracking continues without it.")
-
 with st.form("add_match", clear_on_submit=True):
     left, right = st.columns(2)
-    match_date = left.date_input("Match date", value=date.today())
+    match_date = left.date_input("Match date", value=date.fromisoformat(today_uk))
     result = right.selectbox("Result", ["Win", "Loss", "Draw"])
     left2, right2 = st.columns(2)
     map_name = left2.text_input("Map (optional)", placeholder="e.g. King's Row")
