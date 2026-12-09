@@ -115,6 +115,18 @@ def load_daily_stats():
         return {}
 
 
+def get_general_stats(stats):
+    """Return published competitive games played and win rate, if available."""
+    if not isinstance(stats, dict):
+        return None, None
+    general = stats.get("general") or {}
+    if not isinstance(general, dict):
+        return None, None
+    games = general.get("games_played", general.get("gamesPlayed"))
+    rate = general.get("winrate", general.get("win_rate", general.get("winRate")))
+    return games, rate
+
+
 def health_is_recent(health, minutes=30):
     if not health or health.get("status") != "success" or not health.get("checked_at"):
         return False
