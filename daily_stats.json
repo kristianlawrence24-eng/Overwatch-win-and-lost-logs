@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "timezone": "Europe/London",
-  "wins": 1,
-  "losses": 5,
+  "wins": 0,
+  "losses": 0,
   "profile_wins": 1,
   "profile_losses": 5,
-  "baseline_wins": 0,
-  "baseline_losses": 0,
-  "checked_at": "2026-12-09T23:38:24.713967+00:00"
+  "baseline_wins": 1,
+  "baseline_losses": 5,
+  "checked_at": "2026-12-10T00:46:39.623870+00:00"
 }
