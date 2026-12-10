@@ -1431,5 +1431,468 @@
         }
       }
     }
+  },
+  {
+    "checked_at": "2026-12-10T14:48:44.348160+00:00",
+    "battletag": "ttvleopard#2433",
+    "player_id": "ttvleopard-2433",
+    "platform": "console",
+    "gamemode": "competitive",
+    "wins": 1,
+    "losses": 6,
+    "games_played": 7,
+    "win_rate": 14.29,
+    "ranks": {
+      "Tank": "https://static.playoverwatch.com/images/pages/career/icons/rank/Rank_GoldTier.8d40eab551020b46a84002019dd98714149ed5e2.png",
+      "Damage": "https://static.playoverwatch.com/images/pages/career/icons/rank/Rank_GoldTier.8d40eab551020b46a84002019dd98714149ed5e2.png",
+      "Support": "https://static.playoverwatch.com/images/pages/career/icons/rank/Rank_GoldTier.8d40eab551020b46a84002019dd98714149ed5e2.png"
+    },
+    "profile_summary": {
+      "username": "ttvleopard",
+      "avatar": "https://d15f34w2p8l1cc.cloudfront.net/overwatch/d1d7a64395b8009b75cc1c03591154563607c05b2fa7f4a67d4e01cb73a76184.png",
+      "namecard": "https://d15f34w2p8l1cc.cloudfront.net/overwatch/3b40aa50638e16ca8732d3d4938008b4eaeea4de7c686eefefb2f73a8e58840f.png",
+      "title": null,
+      "endorsement": {
+        "level": 5,
+        "frame": "https://static.playoverwatch.com/images/pages/career/icons/endorsement/5.47a76a6a547ef91d729ae62c21aa0d0ba5487aed.svg#icon"
+      },
+      "competitive": {
+        "pc": null,
+        "console": {
+          "season": 2666,
+          "tank": {
+            "division": "gold",
+            "tier": 2,
+            "role_icon": "https://static.playoverwatch.com/images/pages/career/icons/role/tank.e363265db45af83a0a5613072d7a888b1bf8a5b5.svg#icon",
+            "rank_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/Rank_GoldTier.8d40eab551020b46a84002019dd98714149ed5e2.png",
+            "tier_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/TierDivision_2.0e5d1cfda796f7b4362ef2ffa8a1053c20afa5af.png"
+          },
+          "damage": {
+            "division": "gold",
+            "tier": 5,
+            "role_icon": "https://static.playoverwatch.com/images/pages/career/icons/role/offense.0f3b26f08388747909719cb6f8940d0b4683039e.svg#icon",
+            "rank_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/Rank_GoldTier.8d40eab551020b46a84002019dd98714149ed5e2.png",
+            "tier_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/TierDivision_5.b1cc1770c12501c536e18127c83169f65e3e5de0.png"
+          },
+          "support": {
+            "division": "gold",
+            "tier": 2,
+            "role_icon": "https://static.playoverwatch.com/images/pages/career/icons/role/support.f4dbde20ae498cf0d6fd01e697fada8d99ec3a72.svg#icon",
+            "rank_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/Rank_GoldTier.8d40eab551020b46a84002019dd98714149ed5e2.png",
+            "tier_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/TierDivision_2.0e5d1cfda796f7b4362ef2ffa8a1053c20afa5af.png"
+          },
+          "open": {
+            "division": "emerald",
+            "tier": 5,
+            "role_icon": "https://static.playoverwatch.com/images/pages/career/icons/role/open.a7d409c5697a3b4f179bfa34a209fd833c2ba6e8.svg#icon",
+            "rank_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/Rank_EmeraldTier.d82e76cb2deeac6d1f4d4cf4d8914517d903eeeb.png",
+            "tier_icon": "https://static.playoverwatch.com/images/pages/career/icons/rank/TierDivision_5.b1cc1770c12501c536e18127c83169f65e3e5de0.png"
+          }
+        }
+      },
+      "last_updated_at": 1796912971
+    },
+    "stats_summary": {
+      "general": {
+        "games_played": 7,
+        "games_won": 1,
+        "games_lost": 6,
+        "time_played": 6096,
+        "winrate": 14.29,
+        "kda": 2.76,
+        "total": {
+          "eliminations": 134,
+          "assists": 29,
+          "deaths": 59,
+          "damage": 75584,
+          "healing": 53531
+        },
+        "average": {
+          "eliminations": 13.19,
+          "assists": 2.85,
+          "deaths": 5.81,
+          "damage": 7439.37,
+          "healing": 5268.8
+        }
+      },
+      "roles": {
+        "tank": {
+          "games_played": 4,
+          "games_won": 1,
+          "games_lost": 3,
+          "time_played": 3210,
+          "winrate": 25.0,
+          "kda": 2.83,
+          "total": {
+            "eliminations": 91,
+            "assists": 8,
+            "deaths": 35,
+            "damage": 60879,
+            "healing": 3155
+          },
+          "average": {
+            "eliminations": 17.01,
+            "assists": 1.5,
+            "deaths": 6.54,
+            "damage": 11379.25,
+            "healing": 589.72
+          }
+        },
+        "support": {
+          "games_played": 3,
+          "games_won": 0,
+          "games_lost": 3,
+          "time_played": 2886,
+          "winrate": 0.0,
+          "kda": 2.67,
+          "total": {
+            "eliminations": 43,
+            "assists": 21,
+            "deaths": 24,
+            "damage": 14705,
+            "healing": 50376
+          },
+          "average": {
+            "eliminations": 8.94,
+            "assists": 4.37,
+            "deaths": 4.99,
+            "damage": 3057.17,
+            "healing": 10473.18
+          }
+        }
+      },
+      "heroes": {
+        "ana": {
+          "games_played": 1,
+          "games_won": 0,
+          "games_lost": 1,
+          "time_played": 480,
+          "winrate": 0.0,
+          "kda": 4.0,
+          "total": {
+            "eliminations": 13,
+            "assists": 7,
+            "deaths": 5,
+            "damage": 2437,
+            "healing": 5066
+          },
+          "average": {
+            "eliminations": 16.25,
+            "assists": 8.75,
+            "deaths": 6.25,
+            "damage": 3046.25,
+            "healing": 6332.5
+          }
+        },
+        "dmon": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 41,
+          "winrate": 0.0,
+          "kda": 0.0,
+          "total": {
+            "eliminations": 0,
+            "assists": 0,
+            "deaths": 1,
+            "damage": 410,
+            "healing": 0
+          },
+          "average": {
+            "eliminations": 0.0,
+            "assists": 0.0,
+            "deaths": 14.63,
+            "damage": 6000.0,
+            "healing": 0.0
+          }
+        },
+        "domina": {
+          "games_played": 1,
+          "games_won": 0,
+          "games_lost": 1,
+          "time_played": 438,
+          "winrate": 0.0,
+          "kda": 1.83,
+          "total": {
+            "eliminations": 11,
+            "assists": 0,
+            "deaths": 6,
+            "damage": 6307,
+            "healing": 739
+          },
+          "average": {
+            "eliminations": 15.07,
+            "assists": 0.0,
+            "deaths": 8.22,
+            "damage": 8639.73,
+            "healing": 1012.33
+          }
+        },
+        "dva": {
+          "games_played": 1,
+          "games_won": 1,
+          "games_lost": 0,
+          "time_played": 733,
+          "winrate": 100.0,
+          "kda": 5.8,
+          "total": {
+            "eliminations": 29,
+            "assists": 0,
+            "deaths": 5,
+            "damage": 14375,
+            "healing": 703
+          },
+          "average": {
+            "eliminations": 23.74,
+            "assists": 0.0,
+            "deaths": 4.09,
+            "damage": 11766.71,
+            "healing": 575.44
+          }
+        },
+        "hazard": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 352,
+          "winrate": 0.0,
+          "kda": 2.0,
+          "total": {
+            "eliminations": 10,
+            "assists": 0,
+            "deaths": 5,
+            "damage": 9283,
+            "healing": 969
+          },
+          "average": {
+            "eliminations": 17.05,
+            "assists": 0.0,
+            "deaths": 8.52,
+            "damage": 15823.3,
+            "healing": 1651.7
+          }
+        },
+        "illari": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 57,
+          "winrate": 0.0,
+          "kda": 0.0,
+          "total": {
+            "eliminations": 4,
+            "assists": 0,
+            "deaths": 0,
+            "damage": 686,
+            "healing": 618
+          },
+          "average": {
+            "eliminations": 42.11,
+            "assists": 0.0,
+            "deaths": 0.0,
+            "damage": 7221.05,
+            "healing": 6505.26
+          }
+        },
+        "juno": {
+          "games_played": 1,
+          "games_won": 0,
+          "games_lost": 1,
+          "time_played": 728,
+          "winrate": 0.0,
+          "kda": 2.86,
+          "total": {
+            "eliminations": 20,
+            "assists": 0,
+            "deaths": 7,
+            "damage": 8262,
+            "healing": 13306
+          },
+          "average": {
+            "eliminations": 16.48,
+            "assists": 0.0,
+            "deaths": 5.77,
+            "damage": 6809.34,
+            "healing": 10966.48
+          }
+        },
+        "kiriko": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 156,
+          "winrate": 0.0,
+          "kda": 0.33,
+          "total": {
+            "eliminations": 1,
+            "assists": 0,
+            "deaths": 3,
+            "damage": 559,
+            "healing": 1791
+          },
+          "average": {
+            "eliminations": 3.85,
+            "assists": 0.0,
+            "deaths": 11.54,
+            "damage": 2150.0,
+            "healing": 6888.46
+          }
+        },
+        "mauga": {
+          "games_played": 1,
+          "games_won": 0,
+          "games_lost": 1,
+          "time_played": 405,
+          "winrate": 0.0,
+          "kda": 1.86,
+          "total": {
+            "eliminations": 12,
+            "assists": 1,
+            "deaths": 7,
+            "damage": 4572,
+            "healing": 689
+          },
+          "average": {
+            "eliminations": 17.78,
+            "assists": 1.48,
+            "deaths": 10.37,
+            "damage": 6773.33,
+            "healing": 1020.74
+          }
+        },
+        "mercy": {
+          "games_played": 1,
+          "games_won": 0,
+          "games_lost": 1,
+          "time_played": 1185,
+          "winrate": 0.0,
+          "kda": 2.17,
+          "total": {
+            "eliminations": 1,
+            "assists": 12,
+            "deaths": 6,
+            "damage": 170,
+            "healing": 24951
+          },
+          "average": {
+            "eliminations": 0.51,
+            "assists": 6.08,
+            "deaths": 3.04,
+            "damage": 86.08,
+            "healing": 12633.42
+          }
+        },
+        "mizuki": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 179,
+          "winrate": 0.0,
+          "kda": 1.0,
+          "total": {
+            "eliminations": 2,
+            "assists": 0,
+            "deaths": 2,
+            "damage": 1236,
+            "healing": 2936
+          },
+          "average": {
+            "eliminations": 6.7,
+            "assists": 0.0,
+            "deaths": 6.7,
+            "damage": 4143.02,
+            "healing": 9841.34
+          }
+        },
+        "orisa": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 161,
+          "winrate": 0.0,
+          "kda": 1.33,
+          "total": {
+            "eliminations": 4,
+            "assists": 0,
+            "deaths": 3,
+            "damage": 2847,
+            "healing": 55
+          },
+          "average": {
+            "eliminations": 14.91,
+            "assists": 0.0,
+            "deaths": 11.18,
+            "damage": 10609.94,
+            "healing": 204.97
+          }
+        },
+        "ramattra": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 52,
+          "winrate": 0.0,
+          "kda": 0.0,
+          "total": {
+            "eliminations": 0,
+            "assists": 0,
+            "deaths": 1,
+            "damage": 575,
+            "healing": 0
+          },
+          "average": {
+            "eliminations": 0.0,
+            "assists": 0.0,
+            "deaths": 11.54,
+            "damage": 6634.62,
+            "healing": 0.0
+          }
+        },
+        "sigma": {
+          "games_played": 1,
+          "games_won": 0,
+          "games_lost": 1,
+          "time_played": 1028,
+          "winrate": 0.0,
+          "kda": 4.57,
+          "total": {
+            "eliminations": 25,
+            "assists": 7,
+            "deaths": 7,
+            "damage": 22510,
+            "healing": 0
+          },
+          "average": {
+            "eliminations": 14.59,
+            "assists": 4.09,
+            "deaths": 4.09,
+            "damage": 13138.13,
+            "healing": 0.0
+          }
+        },
+        "zenyatta": {
+          "games_played": 0,
+          "games_won": 0,
+          "games_lost": 0,
+          "time_played": 101,
+          "winrate": 0.0,
+          "kda": 4.0,
+          "total": {
+            "eliminations": 2,
+            "assists": 2,
+            "deaths": 1,
+            "damage": 1355,
+            "healing": 1708
+          },
+          "average": {
+            "eliminations": 11.88,
+            "assists": 11.88,
+            "deaths": 5.94,
+            "damage": 8049.5,
+            "healing": 10146.53
+          }
+        }
+      }
+    }
   }
 ]
