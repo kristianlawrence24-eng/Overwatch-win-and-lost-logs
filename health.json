@@ -1,6 +1,6 @@
 {
   "status": "error",
-  "checked_at": "2026-12-16T11:33:46.003185+00:00",
-  "message": "HTTPError: 504 Server Error: Gateway Timeout for url: https://overfast-api.tekrop.fr/players/ttvleopard-2433/summary",
+  "checked_at": "2026-12-16T12:16:03.593664+00:00",
+  "message": "RuntimeError: Player not found. Check BattleTag and public profile visibility.",
   "battletag": "ttvleopard#2433"
 }
