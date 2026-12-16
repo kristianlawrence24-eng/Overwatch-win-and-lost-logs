@@ -1,6 +1,6 @@
 {
   "status": "error",
-  "checked_at": "2026-12-16T14:01:50.336766+00:00",
+  "checked_at": "2026-12-16T14:49:27.048713+00:00",
   "message": "RuntimeError: Player not found. Check BattleTag and public profile visibility.",
   "battletag": "ttvleopard#2433"
 }
