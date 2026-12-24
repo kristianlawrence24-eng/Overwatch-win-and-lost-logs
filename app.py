@@ -271,6 +271,47 @@ st.download_button("Download automatic profile history (JSON)",
                    json.dumps(history, indent=2).encode("utf-8"),
                    file_name="ttvleopard_overwatch_history.json", mime="application/json")
 
+    # Delete selected matches from the permanent GitHub log.
+    st.markdown("### 🗑️ Remove an incorrect match")
+    delete_options = {}
+
+    for i, match in enumerate(saved_matches):
+        label = (
+            f"Entry {i + 1} | {match.get('Date', 'Unknown date')} | "
+            f"{match.get('Result', 'Unknown')} | "
+            f"{match.get('Map', '')} | {match.get('Hero', '')}"
+        )
+        delete_options[label] = i
+
+    selected_entries = st.multiselect(
+        "Select the match entries you want to remove",
+        options=list(delete_options.keys()),
+        help="You can select more than one match."
+    )
+
+    if st.button(
+        "🗑️ Delete selected matches permanently",
+        disabled=not selected_entries or not token_configured,
+        type="primary"
+    ):
+        indexes_to_delete = {
+            delete_options[label] for label in selected_entries
+        }
+
+        updated_matches = [
+            match for i, match in enumerate(saved_matches)
+            if i not in indexes_to_delete
+        ]
+
+        with st.spinner("Updating GitHub match log..."):
+            ok, message = github_save_matches(updated_matches)
+
+        if ok:
+            st.success(f"Deleted {len(indexes_to_delete)} match(es).")
+            st.rerun()
+        else:
+            st.error(message)
+
 try:
     last_time = datetime.fromisoformat(latest["checked_at"]).astimezone()
     st.caption(f"Last statistics change: {last_time.strftime('%d %b %Y, %H:%M:%S %Z')} · {len(history)} saved change snapshots")
