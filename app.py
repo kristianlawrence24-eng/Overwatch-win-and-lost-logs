@@ -251,27 +251,80 @@ with st.form("add_match", clear_on_submit=True):
         else:
             st.error(message)
 
+
 if saved_matches:
     matches_df = pd.DataFrame(saved_matches)
     wins_count = int((matches_df["Result"] == "Win").sum()) if "Result" in matches_df else 0
     losses_count = int((matches_df["Result"] == "Loss").sum()) if "Result" in matches_df else 0
     played_count = len(matches_df)
     match_rate = (wins_count / (wins_count + losses_count) * 100) if wins_count + losses_count else 0
-    x,y,z = st.columns(3)
+
+    x, y, z = st.columns(3)
     x.metric("LOGGED MATCHES", played_count)
     y.metric("LOGGED WINS / LOSSES", f"{wins_count} / {losses_count}")
     z.metric("LOGGED WIN RATE", f"{match_rate:.1f}%")
+
     st.dataframe(matches_df.iloc[::-1], use_container_width=True, hide_index=True)
-    st.download_button("Download match log (CSV)", matches_df.to_csv(index=False).encode("utf-8"),
-                       file_name="ttvleopard_match_log.csv", mime="text/csv")
+
+    st.download_button(
+        "Download match log (CSV)",
+        matches_df.to_csv(index=False).encode("utf-8"),
+        file_name="ttvleopard_match_log.csv",
+        mime="text/csv"
+    )
+
+    # Delete incorrect matches
+    st.markdown("### 🗑️ Remove an incorrect match")
+
+    delete_options = {}
+    for i, match in enumerate(saved_matches):
+        label = (
+            f"Entry {i + 1} | {match.get('Date', 'Unknown date')} | "
+            f"{match.get('Result', 'Unknown')} | "
+            f"{match.get('Map', '')} | {match.get('Hero', '')}"
+        )
+        delete_options[label] = i
+
+    selected_entries = st.multiselect(
+        "Select the match entries you want to remove",
+        options=list(delete_options.keys())
+    )
+
+    if st.button(
+        "🗑️ Delete selected matches permanently",
+        disabled=not selected_entries or not token_configured,
+        type="primary"
+    ):
+        indexes_to_delete = {
+            delete_options[label] for label in selected_entries
+        }
+
+        updated_matches = [
+            match for i, match in enumerate(saved_matches)
+            if i not in indexes_to_delete
+        ]
+
+        with st.spinner("Updating GitHub match log..."):
+            ok, message = github_save_matches(updated_matches)
+
+        if ok:
+            st.success(f"Deleted {len(indexes_to_delete)} match(es).")
+            st.rerun()
+        else:
+            st.error(message)
+
 else:
-    st.caption("No matches saved yet. Entries will be stored in your GitHub repository and survive app restarts.")
+    st.caption(
+        "No matches saved yet. Entries will be stored in your GitHub "
+        "repository and survive app restarts."
+    )
 
-st.download_button("Download automatic profile history (JSON)",
-                   json.dumps(history, indent=2).encode("utf-8"),
-                   file_name="ttvleopard_overwatch_history.json", mime="application/json")
-
-
+st.download_button(
+    "Download automatic profile history (JSON)",
+    json.dumps(history, indent=2).encode("utf-8"),
+    file_name="ttvleopard_overwatch_history.json",
+    mime="application/json"
+)
 
     # Delete selected matches from the permanent GitHub log.
     st.markdown("### 🗑️ Remove an incorrect match")
