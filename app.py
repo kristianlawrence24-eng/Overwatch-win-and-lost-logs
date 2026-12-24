@@ -271,6 +271,8 @@ st.download_button("Download automatic profile history (JSON)",
                    json.dumps(history, indent=2).encode("utf-8"),
                    file_name="ttvleopard_overwatch_history.json", mime="application/json")
 
+
+
     # Delete selected matches from the permanent GitHub log.
     st.markdown("### 🗑️ Remove an incorrect match")
     delete_options = {}
